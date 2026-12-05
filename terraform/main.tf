@@ -175,6 +175,7 @@ module "app" {
   aws_region                   = var.aws_region
   name_prefix                  = local.name
   example_launch_template_name = var.example_launch_template_name
+  app_archive_url              = var.app_archive_url
   iam_instance_profile_name    = var.iam_instance_profile_name
   private_subnet_ids           = var.private_app_subnet_ids
   app_security_group_ids       = [aws_security_group.app.id]

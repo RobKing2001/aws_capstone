@@ -32,7 +32,12 @@ variable "iam_instance_profile_name" {
 }
 variable "example_launch_template_name" {
   type    = string
-  default = "Example-LT"
+  default = "Project-LT"
+}
+variable "app_archive_url" {
+  type        = string
+  description = "Academy-provided PHP application archive URL."
+  default     = "https://aws-tc-largeobjects.s3.us-west-2.amazonaws.com/CUR-TF-200-ACACAD-3-113230/22-lab-Capstone-project/s3/Example.zip"
 }
 variable "name_prefix" {
   type    = string

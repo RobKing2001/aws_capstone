@@ -19,12 +19,13 @@ locals {
     db_secret_arn        = var.db_secret_arn
     aws_region           = var.aws_region
     install_mysql_client = var.install_mysql_client
+    app_archive_url      = var.app_archive_url
   })
 }
 
 resource "aws_launch_template" "app" {
   name_prefix   = "${var.name_prefix}-"
-  description   = "Application servers based on the AWS Academy Example-LT image"
+  description   = "Application servers based on the AWS Academy Project-LT image"
   image_id      = data.aws_launch_template.example.image_id
   instance_type = var.instance_type
   key_name      = var.key_name

@@ -1,9 +1,10 @@
 aws_region                = "us-east-1"
-vpc_id                    = "vpc-REPLACE"
-public_subnet_ids         = ["subnet-PUBLIC1", "subnet-PUBLIC2"]
-private_app_subnet_ids    = ["subnet-APP1", "subnet-APP2"]
-db_subnet_group_name      = "REPLACE_WITH_LAB_DB_SUBNET_GROUP"
-iam_instance_profile_name = "REPLACE_WITH_LAB_INSTANCE_PROFILE"
+vpc_id                    = "vpc-07b0f394d5f7e7d96"
+public_subnet_ids         = ["subnet-0e6f160ee28d97b25", "subnet-01c971a0ba871658a"]
+private_app_subnet_ids    = ["subnet-0d95ad02191312c6c", "subnet-0aa4bdf3427b71964"]
+db_subnet_group_name      = "c228820a5768070l18938073t1w769156416385-dbsubnetgroup-u96cu6mi9qvt"
+iam_instance_profile_name = "Inventory-App-Role"
+example_launch_template_name = "Project-LT"
 
 # Academy defaults keep database and app compute small. Set db_multi_az=true only
 # if supported and budgeted in the lab.

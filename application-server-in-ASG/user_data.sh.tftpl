@@ -3,13 +3,33 @@ set -euo pipefail
 exec > >(tee -a /var/log/step3-bootstrap.log | logger -t step3-bootstrap -s 2>/dev/console) 2>&1
 
 dnf -y update
-dnf -y install httpd php php-mysqlnd
+dnf -y install httpd php php-mysqlnd unzip awscli curl
 %{ if install_mysql_client ~}
 dnf -y install mariadb105
 %{ endif ~}
 
 systemctl enable --now httpd
 mkdir -p '${app_document_root}'
+
+# Preserve the app download performed by the Academy Project-LT user data.
+cd '${app_document_root}'
+curl -fL 'https://docs.aws.amazon.com/aws-sdk-php/v3/download/aws.zip' -o aws.zip
+unzip -oq aws.zip -d '${app_document_root}'
+curl -fL '${app_archive_url}' -o Example.zip
+unzip -oq Example.zip -d '${app_document_root}'
+
+# The packaged get-parameters.php targets a different lab's parameter/secret
+# naming. Read this deployment's explicitly provisioned Secrets Manager JSON.
+cat > '${app_document_root}/get-parameters.php' <<'PHP'
+<?php
+$dbSecretFile = '/etc/capstone-app/db-secret.json';
+$dbSettings = json_decode(file_get_contents($dbSecretFile), true);
+$ep = $dbSettings['host'] ?? '';
+$un = $dbSettings['username'] ?? '';
+$pw = $dbSettings['password'] ?? '';
+$db = $dbSettings['database'] ?? 'countries';
+?>
+PHP
 %{ if app_source_dir != "" ~}
 if [ -d '${app_source_dir}' ]; then
   cp -a '${app_source_dir}/.' '${app_document_root}/'
@@ -19,9 +39,8 @@ fi
 chown -R apache:apache '${app_document_root}'
 chmod -R u=rwX,g=rX,o=rX '${app_document_root}'
 
-# The app's DB configuration must be wired to this JSON file; see README.
+# The PHP DB configuration must read this JSON file; see README.
 if [ -n '${db_secret_arn}' ]; then
-  dnf -y install awscli
   install -d -o root -g apache -m 0750 /etc/capstone-app
   aws secretsmanager get-secret-value \
     --region '${aws_region}' \

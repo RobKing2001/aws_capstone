@@ -6,7 +6,7 @@ variable "aws_region" {
 variable "example_launch_template_name" {
   description = "Existing Academy-provided template whose AMI is reused."
   type        = string
-  default     = "Example-LT"
+  default     = "Project-LT"
 }
 
 variable "name_prefix" {
@@ -67,6 +67,12 @@ variable "app_source_dir" {
   description = "Application directory on the AMI to copy into the document root; empty skips copying."
   type        = string
   default     = ""
+}
+
+variable "app_archive_url" {
+  description = "Public URL for the provided PHP application archive."
+  type        = string
+  default     = "https://aws-tc-largeobjects.s3.us-west-2.amazonaws.com/CUR-TF-200-ACACAD-3-113230/22-lab-Capstone-project/s3/Example.zip"
 }
 
 variable "install_mysql_client" {
