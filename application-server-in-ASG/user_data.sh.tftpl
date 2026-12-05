@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+exec > >(tee -a /var/log/step3-bootstrap.log | logger -t step3-bootstrap -s 2>/dev/console) 2>&1
+
+dnf -y update
+dnf -y install httpd php php-mysqlnd
+%{ if install_mysql_client ~}
+dnf -y install mariadb105
+%{ endif ~}
+
+systemctl enable --now httpd
+mkdir -p '${app_document_root}'
+%{ if app_source_dir != "" ~}
+if [ -d '${app_source_dir}' ]; then
+  cp -a '${app_source_dir}/.' '${app_document_root}/'
+fi
+%{ endif ~}
+
+chown -R apache:apache '${app_document_root}'
+chmod -R u=rwX,g=rX,o=rX '${app_document_root}'
+
+# The app's DB configuration must be wired to this JSON file; see README.
+if [ -n '${db_secret_arn}' ]; then
+  dnf -y install awscli
+  install -d -o root -g apache -m 0750 /etc/capstone-app
+  aws secretsmanager get-secret-value \
+    --region '${aws_region}' \
+    --secret-id '${db_secret_arn}' \
+    --query SecretString --output text > /etc/capstone-app/db-secret.json
+  chown root:apache /etc/capstone-app/db-secret.json
+  chmod 0640 /etc/capstone-app/db-secret.json
+fi

@@ -1,0 +1,11 @@
+aws_region                = "us-east-1"
+vpc_id                    = "vpc-REPLACE"
+public_subnet_ids         = ["subnet-PUBLIC1", "subnet-PUBLIC2"]
+private_app_subnet_ids    = ["subnet-APP1", "subnet-APP2"]
+db_subnet_group_name      = "REPLACE_WITH_LAB_DB_SUBNET_GROUP"
+iam_instance_profile_name = "REPLACE_WITH_LAB_INSTANCE_PROFILE"
+
+# Academy defaults keep database and app compute small. Set db_multi_az=true only
+# if supported and budgeted in the lab.
+db_multi_az = false
+app_source_dir = ""
