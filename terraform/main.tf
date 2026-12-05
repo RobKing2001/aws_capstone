@@ -106,6 +106,13 @@ resource "aws_db_instance" "mysql" {
   tags                        = local.tags
 }
 
+# Read after RDS enables managed credentials. On an existing instance the
+# master_user_secret collection is empty during planning until that update runs.
+data "aws_db_instance" "managed" {
+  db_instance_identifier = aws_db_instance.mysql.identifier
+  depends_on             = [aws_db_instance.mysql]
+}
+
 resource "aws_lb" "app" {
   name               = substr("${local.name}-alb", 0, 32)
   internal           = false
@@ -154,7 +161,7 @@ module "app" {
   private_subnet_ids           = var.private_app_subnet_ids
   app_security_group_ids       = [aws_security_group.app.id]
   alb_target_group_arn         = aws_lb_target_group.app.arn
-  db_secret_arn                = aws_db_instance.mysql.master_user_secret[0].secret_arn
+  db_secret_arn                = one(data.aws_db_instance.managed.master_user_secret[*].secret_arn)
   db_host                      = aws_db_instance.mysql.address
   db_name                      = var.db_name
   instance_type                = var.instance_type
