@@ -17,6 +17,8 @@ locals {
     app_document_root    = var.app_document_root
     app_source_dir       = var.app_source_dir
     db_secret_arn        = var.db_secret_arn
+    db_host              = var.db_host
+    db_name              = var.db_name
     aws_region           = var.aws_region
     install_mysql_client = var.install_mysql_client
     app_archive_url      = var.app_archive_url

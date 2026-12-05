@@ -57,6 +57,16 @@ variable "db_secret_arn" {
   type        = string
 }
 
+variable "db_host" {
+  description = "Private RDS endpoint; RDS-managed master secrets do not include the endpoint."
+  type        = string
+}
+
+variable "db_name" {
+  description = "Application database name."
+  type        = string
+}
+
 variable "app_document_root" {
   description = "Apache document root used by the application."
   type        = string

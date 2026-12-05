@@ -28,7 +28,7 @@ variable "db_subnet_group_name" {
 }
 variable "iam_instance_profile_name" {
   type        = string
-  description = "Lab EC2 instance profile; requires secretsmanager:GetSecretValue for this secret."
+  description = "Lab EC2 instance profile; requires secretsmanager:GetSecretValue for the RDS-managed secret."
 }
 variable "example_launch_template_name" {
   type    = string

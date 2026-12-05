@@ -8,7 +8,7 @@ output "db_endpoint" {
   value = aws_db_instance.mysql.address
 }
 output "db_secret_arn" {
-  value     = aws_secretsmanager_secret.db.arn
+  value     = aws_db_instance.mysql.master_user_secret[0].secret_arn
   sensitive = true
 }
 output "app_security_group_id" {

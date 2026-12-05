@@ -3,7 +3,9 @@ iam_instance_profile_name = "REPLACE_WITH_LAB_INSTANCE_PROFILE_NAME"
 private_subnet_ids        = ["subnet-REPLACE1", "subnet-REPLACE2", "subnet-REPLACE3"]
 app_security_group_ids    = ["sg-REPLACE_WITH_APP_SECURITY_GROUP"]
 alb_target_group_arn      = "arn:aws:elasticloadbalancing:REGION:ACCOUNT:targetgroup/REPLACE/ID"
-db_secret_arn             = "arn:aws:secretsmanager:REGION:ACCOUNT:secret:REPLACE"
+db_secret_arn             = "arn:aws:secretsmanager:REGION:ACCOUNT:secret:rds!db-REPLACE"
+db_host                   = "REPLACE_WITH_PRIVATE_RDS_ENDPOINT"
+db_name                   = "countries"
 
 # Set when the PHP files are not already in /var/www/html on the Example-LT AMI.
 # app_source_dir = "/path/to/the/unpacked/application"

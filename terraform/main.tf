@@ -5,10 +5,6 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 5.0, < 7.0"
     }
-    random = {
-      source  = "hashicorp/random"
-      version = ">= 3.5, < 4.0"
-    }
   }
 }
 
@@ -85,51 +81,29 @@ resource "aws_security_group" "db" {
   tags = local.tags
 }
 
-resource "random_password" "db" {
-  length  = 24
-  special = false
-}
-
-resource "aws_secretsmanager_secret" "db" {
-  name_prefix = "${local.name}-db-"
-  description = "MySQL connection details for capstone application"
-  tags        = local.tags
-}
-
 resource "aws_db_instance" "mysql" {
-  identifier                 = "${local.name}-mysql"
-  engine                     = "mysql"
-  engine_version             = var.mysql_engine_version
-  instance_class             = var.db_instance_class
-  allocated_storage          = var.db_allocated_storage
-  max_allocated_storage      = var.db_max_allocated_storage
-  db_name                    = var.db_name
-  username                   = var.db_username
-  password                   = random_password.db.result
-  port                       = 3306
-  db_subnet_group_name       = var.db_subnet_group_name
-  vpc_security_group_ids     = [aws_security_group.db.id]
-  publicly_accessible        = false
-  multi_az                   = var.db_multi_az
-  storage_encrypted          = true
-  backup_retention_period    = var.db_backup_retention_days
-  auto_minor_version_upgrade = true
-  apply_immediately          = false
-  skip_final_snapshot        = var.skip_final_snapshot
-  final_snapshot_identifier  = var.skip_final_snapshot ? null : "${local.name}-final"
-  deletion_protection        = false
-  tags                       = local.tags
-}
-
-resource "aws_secretsmanager_secret_version" "db" {
-  secret_id = aws_secretsmanager_secret.db.id
-  secret_string = jsonencode({
-    host     = aws_db_instance.mysql.address
-    port     = 3306
-    username = var.db_username
-    password = random_password.db.result
-    database = var.db_name
-  })
+  identifier                  = "${local.name}-mysql"
+  engine                      = "mysql"
+  engine_version              = var.mysql_engine_version
+  instance_class              = var.db_instance_class
+  allocated_storage           = var.db_allocated_storage
+  max_allocated_storage       = var.db_max_allocated_storage
+  db_name                     = var.db_name
+  username                    = var.db_username
+  manage_master_user_password = true
+  port                        = 3306
+  db_subnet_group_name        = var.db_subnet_group_name
+  vpc_security_group_ids      = [aws_security_group.db.id]
+  publicly_accessible         = false
+  multi_az                    = var.db_multi_az
+  storage_encrypted           = true
+  backup_retention_period     = var.db_backup_retention_days
+  auto_minor_version_upgrade  = true
+  apply_immediately           = false
+  skip_final_snapshot         = var.skip_final_snapshot
+  final_snapshot_identifier   = var.skip_final_snapshot ? null : "${local.name}-final"
+  deletion_protection         = false
+  tags                        = local.tags
 }
 
 resource "aws_lb" "app" {
@@ -180,7 +154,9 @@ module "app" {
   private_subnet_ids           = var.private_app_subnet_ids
   app_security_group_ids       = [aws_security_group.app.id]
   alb_target_group_arn         = aws_lb_target_group.app.arn
-  db_secret_arn                = aws_secretsmanager_secret.db.arn
+  db_secret_arn                = aws_db_instance.mysql.master_user_secret[0].secret_arn
+  db_host                      = aws_db_instance.mysql.address
+  db_name                      = var.db_name
   instance_type                = var.instance_type
   min_size                     = var.min_size
   desired_capacity             = var.desired_capacity
