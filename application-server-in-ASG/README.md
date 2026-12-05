@@ -1,6 +1,6 @@
 # Step 3: PHP application servers and Auto Scaling
 
-This standalone Terraform module creates a derived EC2 launch template, a private-subnet Auto Scaling group attached to the Step 2 ALB target group, and a target tracking policy based on average CPU use. It uses the Academy `Example-LT` as the source of the AMI, defaults to the required `t2.micro`, and bootstraps Apache/PHP dependencies on Amazon Linux 2023.
+This standalone Terraform module creates a derived EC2 launch template, a private-subnet Auto Scaling group attached to the ALB target group, and a target tracking policy based on average CPU use. It uses the Academy `Project-LT` as the source of the AMI, defaults to the required `t2.micro`, and bootstraps Apache/PHP dependencies on Amazon Linux 2023.
 
 ## Files
 
@@ -37,7 +37,7 @@ Change output names to match your teammates' modules. All modules must use the s
 
 ## Application and secret caveats
 
-The lab says `Example-LT` already contains the unpacked PHP resources and SQL dump. This module derives a new template from that template's **AMI ID** so it can add bootstrap user data; it does not clone all launch-template settings or inherit the source template's user data. Verify the source template's AMI and inspect where the PHP files reside before applying. If they are not already in `/var/www/html`, set `app_source_dir` to their path on that AMI. If the AMI relies on settings from the original template's user data, merge those required commands into `user_data.sh.tftpl`.
+The module derives a new template from `Project-LT`'s **AMI ID** so it can add bootstrap user data; it does not clone all launch-template settings or inherit the source template's user data. It explicitly downloads the Academy PHP archive. If using another template or app archive, update `app_archive_url` and merge any required setup into `user_data.sh.tftpl`.
 
 At boot, the script installs Apache, PHP, `mysqli`, and (optionally) the MariaDB client, downloads and unpacks the Academy `Example.zip` application, and retrieves the RDS-managed master secret to `/etc/capstone-app/db-secret.json` with root/apache ownership and mode `0640`. Amazon Linux 2023 already provides `curl-minimal`; the bootstrap uses its `curl` command without installing the conflicting `curl` package. The RDS-managed secret contains the database username and password; Terraform passes the private endpoint and database name separately because the RDS-managed secret does not include endpoint details. Bootstrap replaces the package's `get-parameters.php` lookup so the app reads these values. The supplied app queries `countrydata_final` in the `countries` database. The ASG uses the latest launch-template version for future instances and replaces instances that fail ELB health checks. The Academy role does not allow Terraform to start an explicit instance refresh.
 
@@ -53,4 +53,4 @@ The supplied `Countrydatadump.sql` contains the `countrydata_final` table but no
 
 ## Validation
 
-Terraform CLI was not available in the authoring environment, so `terraform validate` could not be run here. After adding the module to your team's provider configuration, run `terraform init`, `terraform fmt -check`, and `terraform validate`.
+From the root `terraform/` directory, run `terraform fmt -check -recursive` and `terraform validate` before planning. The AWS Academy role does not allow Terraform to call `autoscaling:StartInstanceRefresh`; new instances use the latest launch-template version, and ELB health checks replace unhealthy instances.
