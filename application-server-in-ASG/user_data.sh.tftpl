@@ -3,7 +3,7 @@ set -euo pipefail
 exec > >(tee -a /var/log/step3-bootstrap.log | logger -t step3-bootstrap -s 2>/dev/console) 2>&1
 
 dnf -y update
-dnf -y install httpd php php-mysqlnd unzip awscli curl
+dnf -y install httpd php php-mysqlnd unzip awscli
 %{ if install_mysql_client ~}
 dnf -y install mariadb105
 %{ endif ~}
