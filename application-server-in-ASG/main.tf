@@ -67,15 +67,6 @@ resource "aws_autoscaling_group" "app" {
     version = aws_launch_template.app.latest_version
   }
 
-  instance_refresh {
-    strategy = "Rolling"
-
-    preferences {
-      min_healthy_percentage = 50
-      instance_warmup        = 180
-    }
-  }
-
   dynamic "tag" {
     for_each = merge(var.tags, { Name = "${var.name_prefix}-app" })
     content {
